@@ -38,15 +38,12 @@ public class FileDb {
             return null;
         }
         try (Stream<String> lines = Files.lines(dbFilePath)) {
-            return lines.reduce((first, second) -> second)
-                    .map(this::parseLine)
-                    .orElse(null);
+            return lines.reduce((first, second) -> second).map(this::parseLine).orElse(null);
         }
     }
 
     public void persistRecord(ExchangeRateComparison rateRecord) throws IOException {
-        try (BufferedWriter writer = Files.newBufferedWriter(dbFilePath,
-                StandardOpenOption.CREATE,
+        try (BufferedWriter writer = Files.newBufferedWriter(dbFilePath, StandardOpenOption.CREATE,
                 StandardOpenOption.APPEND)) {
             writer.append(objectMapper.writeValueAsString(rateRecord)).append('\n');
             writer.flush();
@@ -61,7 +58,8 @@ public class FileDb {
     }
 
     public void clear() throws IOException {
-        try (InputStream ignored = Files.newInputStream(dbFilePath, StandardOpenOption.TRUNCATE_EXISTING)) {
+        try (InputStream ignored =
+                Files.newInputStream(dbFilePath, StandardOpenOption.TRUNCATE_EXISTING)) {
             log.info("File cleared.");
         }
     }

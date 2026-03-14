@@ -17,14 +17,14 @@ class FxImprovementDetectorTest {
 
         @Test
         void shouldNotifyWhenProviderRateMatchesOrExceedsOpenRate() {
-                var data = Map.of(PROVIDER, new ProviderRateAndSpread("1.12", -0.01));
+                var data = Map.of(PROVIDER, new ProviderRateAndSpread(1.12, -0.01));
 
                 assertTrue(detector.shouldNotify(OPEN_RATE, data, null));
         }
 
         @Test
         void shouldNotNotifyOnFirstObservationIfRateIsNormal() {
-                var data = Map.of(PROVIDER, new ProviderRateAndSpread("1.10", 0.01));
+                var data = Map.of(PROVIDER, new ProviderRateAndSpread(1.10, 0.01));
 
                 assertFalse(detector.shouldNotify(OPEN_RATE, data, null));
         }
@@ -33,10 +33,10 @@ class FxImprovementDetectorTest {
         void shouldNotifyOnSignificantImprovement() {
                 // First observation: spread 0.01
                 detector.shouldNotify(OPEN_RATE,
-                                Map.of(PROVIDER, new ProviderRateAndSpread("1.10", 0.01)), null);
+                                Map.of(PROVIDER, new ProviderRateAndSpread(1.10, 0.01)), null);
 
                 // Spread narrowed from 0.01 to 0.004 (improvement of 0.006 > 0.005 threshold)
-                var improvedData = Map.of(PROVIDER, new ProviderRateAndSpread("1.106", 0.004));
+                var improvedData = Map.of(PROVIDER, new ProviderRateAndSpread(1.106, 0.004));
 
                 assertTrue(detector.shouldNotify(OPEN_RATE, improvedData, null));
         }
@@ -45,10 +45,10 @@ class FxImprovementDetectorTest {
         void shouldNotNotifyOnInsignificantImprovement() {
                 // First observation: spread 0.01
                 detector.shouldNotify(OPEN_RATE,
-                                Map.of(PROVIDER, new ProviderRateAndSpread("1.10", 0.01)), null);
+                                Map.of(PROVIDER, new ProviderRateAndSpread(1.10, 0.01)), null);
 
                 // Spread narrowed from 0.01 to 0.006 (improvement of 0.004 < 0.005 threshold)
-                var improvedData = Map.of(PROVIDER, new ProviderRateAndSpread("1.104", 0.006));
+                var improvedData = Map.of(PROVIDER, new ProviderRateAndSpread(1.104, 0.006));
 
                 assertFalse(detector.shouldNotify(OPEN_RATE, improvedData, null));
         }
@@ -60,11 +60,11 @@ class FxImprovementDetectorTest {
 
                 // First observation: spread 0.01
                 detector.shouldNotify(OPEN_RATE,
-                                Map.of(PROVIDER, new ProviderRateAndSpread("1.10", 0.01)), null);
+                                Map.of(PROVIDER, new ProviderRateAndSpread(1.10, 0.01)), null);
 
                 // Spread narrowed from 0.01 to 0.007 (improvement of 0.003)
                 // Threshold was 0.005, but after 4 days it should be 0.005 * 0.5 = 0.0025
-                var improvedData = Map.of(PROVIDER, new ProviderRateAndSpread("1.103", 0.007));
+                var improvedData = Map.of(PROVIDER, new ProviderRateAndSpread(1.103, 0.007));
 
                 assertTrue(detector.shouldNotify(OPEN_RATE, improvedData, fourDaysAgo));
         }

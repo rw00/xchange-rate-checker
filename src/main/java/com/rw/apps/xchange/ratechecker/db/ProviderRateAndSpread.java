@@ -1,4 +1,4 @@
 package com.rw.apps.xchange.ratechecker.db;
 
-public record ProviderRateAndSpread(String rate, Double spread) {
+public record ProviderRateAndSpread(double rate, double spread) {
 }

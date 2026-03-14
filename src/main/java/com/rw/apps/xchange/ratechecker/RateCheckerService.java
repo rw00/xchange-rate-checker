@@ -8,7 +8,6 @@ import com.rw.apps.xchange.ratechecker.model.ExchangeRate;
 import com.rw.apps.xchange.ratechecker.provider.ExchangeRateProvider;
 import com.rw.apps.xchange.ratechecker.provider.open.exchangerate.OpenExchangeRatesApi;
 import com.rw.apps.xchange.ratechecker.util.DateTimeUtils;
-import com.rw.apps.xchange.ratechecker.util.ExchangeRateApiCaller;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.Comparator;
@@ -45,7 +44,7 @@ public class RateCheckerService {
     }
 
     public boolean check(boolean runAnyway) throws Exception {
-        ExchangeRate openRate = ExchangeRateApiCaller.call(openRateProvider);
+        ExchangeRate openRate = openRateProvider.getEurToUsdExchangeRate();
         double openRateVal = Double.parseDouble(openRate.fxRate());
 
         Map<String, String> providerRates = new LinkedHashMap<>();
@@ -56,13 +55,14 @@ public class RateCheckerService {
                 continue;
             }
             try {
-                ExchangeRate exchangeRate = ExchangeRateApiCaller.call(provider);
+                ExchangeRate exchangeRate = provider.getEurToUsdExchangeRate();
                 String rateStr = exchangeRate.fxRate();
                 double providerRateVal = Double.parseDouble(rateStr);
                 double spread = openRateVal - providerRateVal;
 
                 providerRates.put(provider.getName(), rateStr);
-                providerData.put(provider.getName(), new ProviderRateAndSpread(rateStr, spread));
+                providerData.put(provider.getName(),
+                        new ProviderRateAndSpread(providerRateVal, spread));
             } catch (Exception e) {
                 log.error("Failed to fetch rate from provider: {}", provider.getName(), e);
             }
