@@ -6,5 +6,7 @@ RUN chmod +x mvnw
 RUN ./mvnw clean verify
 
 FROM eclipse-temurin:21-jre-alpine
-COPY --from=builder /app-files/target/xchange-rate-checker-*.jar xchange-rate-checker-app-1.0.0.jar
-ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=live", "/xchange-rate-checker-app-1.0.0.jar"]
+RUN addgroup -S app && adduser -S -G app app
+COPY --chown=app:app --from=builder /app-files/target/xchange-rate-checker-*.jar /app/xchange-rate-checker-app-1.0.0.jar
+USER app
+ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=live", "/app/xchange-rate-checker-app-1.0.0.jar"]
